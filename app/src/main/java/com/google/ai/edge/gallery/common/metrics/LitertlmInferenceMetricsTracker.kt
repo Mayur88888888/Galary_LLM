@@ -18,6 +18,7 @@ package com.google.ai.edge.gallery.common.metrics
 
 import android.util.Log
 import com.google.ai.edge.gallery.data.DEFAULT_MAX_TOKEN
+import com.google.ai.edge.gallery.proto.*
 import java.util.concurrent.atomic.AtomicInteger
 import java.util.concurrent.atomic.AtomicReference
 import kotlin.time.Duration

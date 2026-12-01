@@ -17,6 +17,7 @@
 package com.google.ai.edge.gallery.common.metrics
 
 import android.content.Context
+import com.google.ai.edge.gallery.proto.*
 import kotlin.time.Duration
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope

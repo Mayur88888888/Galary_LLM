@@ -22,7 +22,7 @@ import com.google.ai.edge.gallery.GalleryEvent
 import com.google.ai.edge.gallery.InferenceMetricsParam
 import com.google.ai.edge.gallery.data.Model
 import com.google.ai.edge.gallery.firebaseAnalytics
-import com.google.ai.edge.gallery.proto.LlmConfig
+import com.google.ai.edge.gallery.proto.*
 import java.util.Locale
 import kotlin.time.Duration
 
@@ -85,36 +85,36 @@ internal class MetricsLogger(internal val model: Model, internal val taskId: Str
   private fun formatLatency(latency: LatencyMetrics): String {
     return buildString {
       append(
-        "total=${if (latency.hasTotalLatencyMs()) "${latency.totalLatencyMs} ms" else "N/A"}, "
+        "total=${if (latency.hasTotalLatencyMs) "${latency.totalLatencyMs} ms" else "N/A"}, "
       )
-      append("ttft=${if (latency.hasTtftMs()) "${latency.ttftMs} ms" else "N/A"}, ")
+      append("ttft=${if (latency.hasTtftMs) "${latency.ttftMs} ms" else "N/A"}, ")
       append(
-        "decode=${if (latency.hasDecodeDurationMs()) "${latency.decodeDurationMs} ms" else "N/A"}, "
-      )
-      append(
-        "prefill=${if (latency.hasPrefillSpeedTps()) "%.2f tps".format(Locale.US, latency.prefillSpeedTps) else "N/A"}, "
+        "decode=${if (latency.hasDecodeDurationMs) "${latency.decodeDurationMs} ms" else "N/A"}, "
       )
       append(
-        "decode_speed=${if (latency.hasDecodeSpeedTps()) "%.2f tps".format(Locale.US, latency.decodeSpeedTps) else "N/A"}"
+        "prefill=${if (latency.hasPrefillSpeedTps) "%.2f tps".format(Locale.US, latency.prefillSpeedTps) else "N/A"}, "
+      )
+      append(
+        "decode_speed=${if (latency.hasDecodeSpeedTps) "%.2f tps".format(Locale.US, latency.decodeSpeedTps) else "N/A"}"
       )
     }
   }
 
   private fun formatTokens(tokens: TurnTokenMetrics): String {
     return buildString {
-      append("prompt=${if (tokens.hasPromptTokens()) tokens.promptTokens.toString() else "N/A"}, ")
-      append("output=${if (tokens.hasOutputTokens()) tokens.outputTokens.toString() else "N/A"}, ")
-      append("turn_total=${if (tokens.hasTotalTokens()) tokens.totalTokens.toString() else "N/A"}")
+      append("prompt=${if (tokens.hasPromptTokens) tokens.promptTokens.toString() else "N/A"}, ")
+      append("output=${if (tokens.hasOutputTokens) tokens.outputTokens.toString() else "N/A"}, ")
+      append("turn_total=${if (tokens.hasTotalTokens) tokens.totalTokens.toString() else "N/A"}")
     }
   }
 
   private fun formatContext(tokenContext: ContextMetrics): String {
     return buildString {
       append(
-        "consumed=${if (tokenContext.hasConsumedContextTokens()) tokenContext.consumedContextTokens.toString() else "N/A"}, "
+        "consumed=${if (tokenContext.hasConsumedContextTokens) tokenContext.consumedContextTokens.toString() else "N/A"}, "
       )
       append(
-        "max=${if (tokenContext.hasMaxContextTokens()) tokenContext.maxContextTokens.toString() else "N/A"}"
+        "max=${if (tokenContext.hasMaxContextTokens) tokenContext.maxContextTokens.toString() else "N/A"}"
       )
     }
   }
@@ -122,10 +122,10 @@ internal class MetricsLogger(internal val model: Model, internal val taskId: Str
   private fun formatMemory(memory: MemoryMetrics): String {
     return buildString {
       append(
-        "peak=${if (memory.hasPeakMemoryMb()) "%.2f MB".format(Locale.US, memory.peakMemoryMb) else "N/A"}, "
+        "peak=${if (memory.hasPeakMemoryMb) "%.2f MB".format(Locale.US, memory.peakMemoryMb) else "N/A"}, "
       )
       append(
-        "avg=${if (memory.hasAverageMemoryMb()) "%.2f MB".format(Locale.US, memory.averageMemoryMb) else "N/A"}"
+        "avg=${if (memory.hasAverageMemoryMb) "%.2f MB".format(Locale.US, memory.averageMemoryMb) else "N/A"}"
       )
     }
   }
@@ -149,7 +149,7 @@ internal class MetricsLogger(internal val model: Model, internal val taskId: Str
         is Model.InitializationStatus.Initialized ->
           Triple(InferenceStatus.Code.SUCCESS, initStatus.duration, null)
         is Model.InitializationStatus.Failed ->
-          Triple(InferenceStatus.Code.ERROR, initStatus.duration, initStatus.error.message)
+          Triple(InferenceStatus.Code.FAILED, initStatus.duration, initStatus.error.message)
         else -> return
       }
     val llmConfig = model.toLlmConfig()
@@ -227,12 +227,12 @@ internal class MetricsLogger(internal val model: Model, internal val taskId: Str
       "[Inference Telemetry]\n" +
         "  • Task:          ${taskId} (Model: ${model.name}, Accelerator: ${metrics.metadata.accelerator})\n" +
         "  • Turn:          ${metrics.inference.turnIndex}\n" +
-        "  • Status:        ${if (metrics.inference.hasStatus()) formatStatus(metrics.inference.status) else "N/A"}\n" +
+        "  • Status:        ${if (metrics.inference.hasStatus) formatStatus(metrics.inference.status) else "N/A"}\n" +
         "  • Live Metrics:  ${if (isLiveMetricsEnabled) "on" else "off"}\n" +
-        "  • Latency:       ${if (metrics.inference.hasLatency()) formatLatency(metrics.inference.latency) else "N/A"}\n" +
-        "  • Tokens:        ${if (metrics.inference.hasTokens()) formatTokens(metrics.inference.tokens) else "N/A"}\n" +
-        "  • Context:       ${if (metrics.inference.hasContext()) formatContext(metrics.inference.context) else "N/A"}\n" +
-        "  • Memory:        ${if (metrics.hasMemory()) formatMemory(metrics.memory) else "N/A"}",
+        "  • Latency:       ${if (metrics.inference.hasLatency) formatLatency(metrics.inference.latency) else "N/A"}\n" +
+        "  • Tokens:        ${if (metrics.inference.hasTokens) formatTokens(metrics.inference.tokens) else "N/A"}\n" +
+        "  • Context:       ${if (metrics.inference.hasContext) formatContext(metrics.inference.context) else "N/A"}\n" +
+        "  • Memory:        ${if (metrics.hasMemory) formatMemory(metrics.memory) else "N/A"}",
     )
   }
 
@@ -282,52 +282,52 @@ internal class MetricsLogger(internal val model: Model, internal val taskId: Str
 
       // Latency & Speed metrics.
       val latency = metrics.inference.latency
-      if (latency.hasTotalLatencyMs()) {
+      if (latency.hasTotalLatencyMs) {
         putLong(InferenceMetricsParam.TOTAL_LATENCY_MS.key, latency.totalLatencyMs)
       }
-      if (latency.hasTtftMs()) {
+      if (latency.hasTtftMs) {
         putLong(InferenceMetricsParam.TTFT_MS.key, latency.ttftMs)
       }
-      if (latency.hasDecodeDurationMs()) {
+      if (latency.hasDecodeDurationMs) {
         putLong(InferenceMetricsParam.DECODE_DURATION_MS.key, latency.decodeDurationMs)
       }
-      if (latency.hasPrefillSpeedTps()) {
+      if (latency.hasPrefillSpeedTps) {
         putDouble(InferenceMetricsParam.PREFILL_SPEED_TPS.key, latency.prefillSpeedTps.toDouble())
       }
-      if (latency.hasDecodeSpeedTps()) {
+      if (latency.hasDecodeSpeedTps) {
         putDouble(InferenceMetricsParam.DECODE_SPEED_TPS.key, latency.decodeSpeedTps.toDouble())
       }
 
       // Token counts.
       val tokens = metrics.inference.tokens
-      if (tokens.hasPromptTokens()) {
+      if (tokens.hasPromptTokens) {
         putInt(InferenceMetricsParam.PROMPT_TOKENS.key, tokens.promptTokens)
       }
-      if (tokens.hasOutputTokens()) {
+      if (tokens.hasOutputTokens) {
         putInt(InferenceMetricsParam.OUTPUT_TOKENS.key, tokens.outputTokens)
       }
-      if (tokens.hasTotalTokens()) {
+      if (tokens.hasTotalTokens) {
         putInt(InferenceMetricsParam.TURN_TOTAL_TOKENS.key, tokens.totalTokens)
       }
 
       // Context KV-cache token metrics.
       val tokenContext = metrics.inference.context
-      if (tokenContext.hasConsumedContextTokens()) {
+      if (tokenContext.hasConsumedContextTokens) {
         putInt(
           InferenceMetricsParam.CONSUMED_CONTEXT_TOKENS.key,
           tokenContext.consumedContextTokens,
         )
       }
-      if (tokenContext.hasMaxContextTokens()) {
+      if (tokenContext.hasMaxContextTokens) {
         putInt(InferenceMetricsParam.MAX_CONTEXT_TOKENS.key, tokenContext.maxContextTokens)
       }
 
       // Hardware sensor metrics (memory).
       val memory = metrics.memory
-      if (memory.hasPeakMemoryMb()) {
+      if (memory.hasPeakMemoryMb) {
         putDouble(InferenceMetricsParam.PEAK_MEMORY_MB.key, memory.peakMemoryMb.toDouble())
       }
-      if (memory.hasAverageMemoryMb()) {
+      if (memory.hasAverageMemoryMb) {
         putDouble(InferenceMetricsParam.AVG_MEMORY_MB.key, memory.averageMemoryMb.toDouble())
       }
     }

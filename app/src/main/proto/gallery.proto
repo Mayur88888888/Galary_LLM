@@ -1,0 +1,355 @@
+syntax = "proto3";
+
+package com.google.ai.edge.gallery.proto;
+
+option java_package = "com.google.ai.edge.gallery.proto";
+option java_multiple_files = true;
+
+enum Theme {
+  THEME_UNSPECIFIED = 0;
+  THEME_AUTO = 1;
+  THEME_LIGHT = 2;
+  THEME_DARK = 3;
+}
+
+enum SupplementaryModelFilterProto {
+  SUPPLEMENTARY_MODEL_FILTER_UNSPECIFIED = 0;
+  SUPPLEMENTARY_MODEL_FILTER_ALL = 1;
+}
+
+enum CancellationReason {
+  CANCELLATION_REASON_UNSPECIFIED = 0;
+  USER_CANCELLED = 1;
+  ERROR = 2;
+  TIMEOUT = 3;
+}
+
+message InferenceStatus {
+  enum Code {
+    SUCCESS = 0;
+    CANCELLED = 1;
+    FAILED = 2;
+    IDLE = 3;
+    PREFILLING = 4;
+    DECODING = 5;
+  }
+  Code code = 1;
+  string error_message = 2;
+  CancellationReason cancellation_reason = 3;
+}
+
+message InferenceMetadata {
+  string model_name = 1;
+  string accelerator = 2;
+  LlmConfig llm_config = 3;
+  int64 init_duration_ms = 4;
+  string task_id = 5;
+}
+
+message LatencyMetrics {
+  int64 total_latency_ms = 1;
+  int64 ttft_ms = 2;
+  int64 decode_duration_ms = 3;
+  float prefill_speed_tps = 4;
+  float decode_speed_tps = 5;
+  bool has_total_latency_ms = 6;
+  bool has_ttft_ms = 7;
+  bool has_decode_duration_ms = 8;
+  bool has_prefill_speed_tps = 9;
+  bool has_decode_speed_tps = 10;
+}
+
+message TurnTokenMetrics {
+  int32 prompt_tokens = 1;
+  int32 output_tokens = 2;
+  int32 total_tokens = 3;
+  bool has_prompt_tokens = 4;
+  bool has_output_tokens = 5;
+  bool has_total_tokens = 6;
+}
+
+message ContextMetrics {
+  int32 consumed_context_tokens = 1;
+  int32 max_context_tokens = 2;
+  bool has_consumed_context_tokens = 3;
+  bool has_max_context_tokens = 4;
+}
+
+message MemoryMetrics {
+  float peak_memory_mb = 1;
+  float average_memory_mb = 2;
+  bool has_peak_memory_mb = 3;
+  bool has_average_memory_mb = 4;
+  float total_device_memory_mb = 5;
+}
+
+message BatteryMetrics {
+  float battery_level_pct = 1;
+  float power_usage_mah = 2;
+}
+
+message TurnInferenceMetrics {
+  int32 turn_index = 1;
+  InferenceStatus status = 2;
+  LatencyMetrics latency = 3;
+  TurnTokenMetrics tokens = 4;
+  ContextMetrics context = 5;
+  MemoryMetrics memory = 6;
+  BatteryMetrics battery = 7;
+  bool has_status = 8;
+  bool has_latency = 9;
+  bool has_tokens = 10;
+  bool has_context = 11;
+  bool has_memory = 12;
+  CancellationReason cancellation_reason = 13;
+}
+
+message InferenceMetrics {
+  InferenceMetadata metadata = 1;
+  TurnInferenceMetrics inference = 2;
+  MemoryMetrics memory = 3;
+  BatteryMetrics battery = 4;
+  bool has_metadata = 5;
+  bool has_inference = 6;
+  bool has_memory = 7;
+}
+
+message AccessTokenData {
+  string access_token = 1;
+  string refresh_token = 2;
+  int64 expires_at_ms = 3;
+}
+
+message ImportedModel {
+  string name = 1;
+  string path = 2;
+  string description = 3;
+}
+
+message TtsSettingsProto {
+  string selected_tts_model_i_d = 1;
+  string selected_tts_voice = 2;
+  string selected_language_code = 3;
+}
+
+message AsrSettingsProto {
+  string selected_engine_type = 1;
+  string selected_model_id = 2;
+  string selected_language_code = 3;
+}
+
+message Settings {
+  repeated string text_input_history = 1;
+  Theme theme = 2;
+  bool disable_firebase_analytics = 3;
+  AccessTokenData access_token_data = 4;
+  repeated ImportedModel imported_model = 5;
+  bool is_tos_accepted = 6;
+  bool is_gemma_terms_accepted = 7;
+  bool has_run_tiny_garden = 8;
+  bool has_seen_benchmark_comparison_help = 9;
+  TtsSettingsProto tts_settings = 10;
+  AsrSettingsProto asr_settings = 11;
+  SupplementaryModelFilterProto supplementary_model_filter = 12;
+  repeated string viewed_promo_id = 13;
+  map<string, bool> auto_context_compact_by_task = 14;
+  map<string, bool> show_live_metrics_by_task = 15;
+  map<string, string> last_main_model_by_task = 16;
+  string logo = 17;
+}
+
+message UserData {
+  map<string, string> secrets = 1;
+  AccessTokenData access_token_data = 2;
+  repeated ChatSessionProto chat_sessions = 3;
+  map<string, McpAuth> mcp_auths = 4;
+}
+
+enum FillMode {
+  FILL_MODE_UNSPECIFIED = 0;
+  FILL_MODE_DISABLED = 1;
+  FILL_MODE_SOLID = 2;
+  FILL_MODE_COLORIZE = 3;
+}
+
+message PointProto {
+  float x = 1;
+  float y = 2;
+}
+
+message StrokePathProto {
+  repeated PointProto point = 1;
+  int32 brush_color = 2;
+  float brush_size = 3;
+  float brush_softness = 4;
+  int32 blur_type = 5;
+}
+
+message Cutout {
+  string id = 1;
+  string uri = 2;
+  string name = 3;
+  int32 rotation_degree = 4;
+  int32 border_width = 5;
+  int32 border_color = 6;
+  int32 fill_color = 7;
+  FillMode fill_mode = 8;
+  repeated StrokePathProto doodle_stroke = 9;
+}
+
+message CutoutCollection {
+  repeated Cutout cutout = 1;
+}
+
+message BenchmarkResult {
+  string model_name = 1;
+  int64 timestamp = 2;
+  float prefill_tokens_per_sec = 3;
+  float decode_tokens_per_sec = 4;
+}
+
+message BenchmarkResults {
+  repeated BenchmarkResult result = 1;
+}
+
+message Skill {
+  string name = 1;
+  string display_name = 2;
+  string description = 3;
+  bool selected = 4;
+  bool user_modified_selection = 5;
+  bool enabled = 6;
+  repeated string tools = 7;
+  string instructions = 8;
+  bool built_in = 9;
+  string skill_url = 10;
+  bool require_secret = 11;
+  string require_secret_description = 12;
+  string homepage = 13;
+  string import_dir_name = 14;
+}
+
+message Skills {
+  repeated Skill skill = 1;
+}
+
+message McpTool {
+  string name = 1;
+  string description = 2;
+  string input_schema = 3;
+  bool enabled = 4;
+  bool always_allow = 5;
+}
+
+message McpAuth {
+  message RequestHeader {
+    string header_name = 1;
+    string header_value = 2;
+  }
+  message OAuth {
+  }
+  oneof auth_method {
+    RequestHeader request_header = 1;
+    OAuth oauth = 2;
+    bool none = 3;
+  }
+}
+
+message McpServer {
+  string name = 1;
+  string url = 2;
+  repeated McpTool tools = 3;
+  bool enabled = 4;
+  string version = 5;
+  McpAuth auth = 6;
+  string description = 7;
+}
+
+message McpServers {
+  repeated McpServer mcp_server = 1;
+}
+
+message VideoMomentFinderData {
+  repeated string project_path = 1;
+}
+
+message Dictionary {
+  repeated string word = 1;
+}
+
+message ScheduledNotification {
+  string id = 1;
+  string title = 2;
+  string content = 3;
+  int64 timestamp = 4;
+  bool repeat_daily = 5;
+}
+
+message ScheduledNotifications {
+  repeated ScheduledNotification notification = 1;
+}
+
+enum ChatSideProto {
+  CHAT_SIDE_UNSPECIFIED = 0;
+  CHAT_SIDE_USER = 1;
+  CHAT_SIDE_MODEL = 2;
+  CHAT_SIDE_SYSTEM = 3;
+}
+
+message ChatMessageProto {
+  string id = 1;
+  string text = 2;
+  string sender = 3;
+  int64 timestamp = 4;
+  string message_type = 5;
+  ChatSideProto side = 6;
+  string content = 7;
+  int32 length = 8;
+  string file_name = 9;
+}
+
+message ChatSideProtoContainer {
+  repeated ChatMessageProto message = 1;
+}
+
+message ChatSessionProto {
+  string session_id = 1;
+  string title = 2;
+  ChatSideProtoContainer user_side = 3;
+  ChatSideProtoContainer model_side = 4;
+  int64 timestamp_ms = 5;
+  string original_model = 6;
+  string task_id = 7;
+  repeated ChatMessageProto messages = 8;
+}
+
+message LlmConfig {
+  float temperature = 1;
+  int32 max_output_tokens = 2;
+  float top_p = 3;
+  int32 top_k = 4;
+  float default_temperature = 5;
+  int32 default_max_tokens = 6;
+  float default_topp = 7;
+  int32 default_topk = 8;
+  bool support_thinking = 9;
+  bool support_speculative_decoding = 10;
+  bool support_image = 11;
+  bool support_audio = 12;
+}
+
+message HfSiblingProto {
+  string rfilename = 1;
+}
+
+message HfModelItemProto {
+  string id = 1;
+  string model_id = 2;
+  repeated HfSiblingProto siblings = 3;
+}
+
+enum HfSortOptionProto {
+  HF_SORT_UNSPECIFIED = 0;
+  HF_SORT_DOWNLOADS = 1;
+  HF_SORT_LIKES = 2;
+}

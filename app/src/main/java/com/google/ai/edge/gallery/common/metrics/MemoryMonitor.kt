@@ -21,6 +21,7 @@ import android.content.Context
 import android.os.Debug
 import android.util.Log
 import androidx.annotation.VisibleForTesting
+import com.google.ai.edge.gallery.proto.*
 import java.util.concurrent.atomic.AtomicReference
 import kotlin.time.Duration
 import kotlinx.coroutines.CoroutineDispatcher

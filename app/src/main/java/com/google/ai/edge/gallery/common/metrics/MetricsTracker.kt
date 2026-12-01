@@ -21,8 +21,7 @@ import com.google.ai.edge.gallery.data.ConfigKeys
 import com.google.ai.edge.gallery.data.DEFAULT_MAX_TOKEN
 import com.google.ai.edge.gallery.data.Model
 import com.google.ai.edge.gallery.data.supportModelBenchmark
-import com.google.ai.edge.gallery.proto.LlmConfig
-import com.google.ai.edge.gallery.proto.llmConfig
+import com.google.ai.edge.gallery.proto.*
 import kotlin.time.Duration
 import kotlin.time.TimeSource
 import kotlinx.coroutines.CoroutineDispatcher
